@@ -4,22 +4,6 @@
 
 ![Diagram](docs/images/Architecture.png)
 
-## Application Output (SecureCart Lab)
-
-The target workload is **SecureCart Lab**, a small three-tier customer-records app (`ALB → 2 web servers → app server → RDS + EBS + S3`). Every customer added through the form is written to RDS, to the EBS volume and to the S3 data bucket. The badge in the top-right corner shows which web server (instance ID and Availability Zone) answered the request, which makes load balancing and failover visible.
-
-### Healthy state
-
-![SecureCart Lab - Customer records page working normally](docs/screenshots/app-01-customer-records-healthy.png)
-
-_The full stack is healthy: the customer list loads from RDS through the app server, and the badge shows the web server that served the page._
-
-### Degraded state (HTTP 503)
-
-![SecureCart Lab - Customer records page showing "Could not load customers (HTTP 503)"](docs/screenshots/app-02-customer-records-http-503.png)
-
-_When the backend is unavailable (app server or RDS not reachable, for example after isolation or a misconfiguration), the web tier still answers but the customer list fails with **HTTP 503**. See [Troubleshooting](#-troubleshooting) for the checks._
-
 A hands-on, step-by-step lab that builds a small AWS environment, collects and analyses its logs, detects threats, simulates three incidents, investigates them, and finally automates the response (SOAR).
 
 Everything is done in **one region: Europe (Stockholm) `eu-north-1`**. Follow the phases **in order** – each step only depends on steps above it.
@@ -27,6 +11,26 @@ Everything is done in **one region: Europe (Stockholm) `eu-north-1`**. Follow th
 > ⚠️ **Cost & safety.** ALB, RDS, GuardDuty, Inspector, Macie, Detective and Config are billed. Use a dedicated lab account, use **fake data only**, and run the [Clean-up](#-clean-up) section when you finish.
 
 > 📸 Screenshots from a real run of this lab are placed under the step they belong to (Phases 3 and 4). They are stored in `docs/screenshots/`.
+
+## Application Output (SecureCart Lab)
+
+The target workload is **SecureCart Lab**, a small three-tier customer-records app (`ALB → 2 web servers → app server → RDS + EBS + S3`). Every customer added through the form is written to RDS, to the EBS volume and to the S3 data bucket. The badge in the top-right corner shows which web server (instance ID and Availability Zone) answered the request, which makes load balancing and failover visible.
+
+### Healthy state (baseline)
+
+> Shown first because it is the **baseline**: you need to know what normal looks like before you can recognise an incident. Every later phase (detection, simulation, SOAR) is compared against this state.
+
+![SecureCart Lab - Customer records page working normally](docs/screenshots/app-01-customer-records-healthy.png)
+
+_The full stack is healthy: the customer list loads from RDS through the app server, and the badge shows the web server that served the page._
+
+### Degraded state (HTTP 503 - impact)
+
+> Shown second because it is the **impact**: it is what users see when the backend is lost, so it comes after the baseline as the "before and after" comparison.
+
+![SecureCart Lab - Customer records page showing "Could not load customers (HTTP 503)"](docs/screenshots/app-02-customer-records-http-503.png)
+
+_When the backend is unavailable (for example the app server or RDS is not reachable), the web tier still answers but the customer list fails with **HTTP 503**. See [Troubleshooting](#-troubleshooting) for the checks._
 
 ## 📋 Table of contents
 
